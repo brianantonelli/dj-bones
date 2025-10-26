@@ -1,8 +1,7 @@
-# DJ Bones
+# DJ Bones 🎃 🔉
 
 > A music-reactive Halloween skeleton that dances to your Spotify playlist
 
-DJ Bones is a Raspberry Pi-powered animatronic skeleton that synchronizes jaw movements with music playback from Spotify. Complete with spooky text-to-speech announcements and real-time beat detection, DJ Bones brings your Halloween decorations to life.
 
 ## Features
 
@@ -394,7 +393,6 @@ Contributions are welcome! Please:
 - [ ] Movement pattern presets and sequencer
 - [ ] PIR motion sensor integration
 - [ ] LED light synchronization
-- [ ] Mobile app for remote control
 
 ## License
 
