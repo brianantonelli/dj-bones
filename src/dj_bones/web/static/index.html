@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ Bones - Spooky Status Monitor</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎃 DJ Bones Status Monitor</h1>
+            <div class="connection-status">
+                <span class="status-indicator" id="spotify-status" title="Spotify Connection"></span>
+                <span class="status-label">Spotify</span>
+                <span class="status-indicator" id="servo-status" title="Servo Controller"></span>
+                <span class="status-label">Servos</span>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="status">Status</button>
+            <button class="tab-button" data-tab="jaw-sync">Jaw Sync</button>
+            <button class="tab-button" data-tab="tts">Text-to-Speech</button>
+            <button class="tab-button" data-tab="clips">Clips</button>
+            <button class="tab-button" data-tab="servos">Servos</button>
+            <button class="tab-button" data-tab="devices">Devices</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="tab-content-wrapper">
+            <!-- Status Tab -->
+            <div id="status-tab" class="tab-content active">
+                <!-- Playback Section -->
+                <section class="card playback-section">
+                    <div class="section-header">
+                        <h2 id="now-playing-header">Now Playing</h2>
+                        <div class="playback-controls">
+                            <button id="prev-btn" class="control-btn" title="Previous Track">⏮️</button>
+                            <button id="play-pause-btn" class="control-btn" title="Play/Pause">
+                                <span class="play-icon">▶️</span>
+                                <span class="pause-icon" style="display: none;">⏸️</span>
+                            </button>
+                            <button id="next-btn" class="control-btn" title="Next Track">⏭️</button>
+                        </div>
+                    </div>
+                    <div id="playback-info">
+                        <div class="no-playback">No playback active</div>
+                    </div>
+                </section>
+
+                <!-- System Info Section -->
+                <section class="card system-section">
+                    <h2>System Information</h2>
+                    <div class="system-info">
+                        <div class="info-row">
+                            <span class="info-label">Uptime:</span>
+                            <span class="info-value" id="uptime">--</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Last Update:</span>
+                            <span class="info-value" id="last-update">--</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Bluetooth Speaker:</span>
+                            <span class="info-value" id="bluetooth-status">
+                                <span id="bluetooth-icon" style="margin-right: 5px;">--</span>
+                                <span id="bluetooth-device-name">Checking...</span>
+                                <button id="bluetooth-reconnect-btn" class="small-btn" style="display: none; margin-left: 10px;">Reconnect</button>
+                            </span>
+                        </div>
+                        <div class="info-row" id="error-row" style="display: none;">
+                            <span class="info-label">Error:</span>
+                            <span class="info-value error" id="error-message">--</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Jaw Sync Tab -->
+            <div id="jaw-sync-tab" class="tab-content">
+                <section class="card jaw-sync-section">
+                    <div class="section-header">
+                        <h2>Jaw Synchronization</h2>
+                        <div class="jaw-sync-toggle">
+                            <label class="switch">
+                                <input type="checkbox" id="jaw-enable-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-label">Enable Jaw Sync</span>
+                        </div>
+                    </div>
+
+                    <!-- Jaw Visualization -->
+                    <div class="jaw-visual-container">
+                        <div class="jaw-skull">
+                            <div class="skull-top">💀</div>
+                            <div class="skull-jaw" id="skull-jaw">
+                                <div class="jaw-bone">🦴</div>
+                            </div>
+                        </div>
+                        <div class="jaw-angle-display">
+                            <div class="angle-label">Current Angle</div>
+                            <div class="angle-value" id="jaw-current-angle">0.0°</div>
+                            <div class="angle-bar">
+                                <div class="angle-fill" id="jaw-angle-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Beat Indicator -->
+                    <div class="beat-indicator-container">
+                        <div class="beat-indicator" id="beat-indicator"></div>
+                        <span class="beat-label">Beat Detection</span>
+                    </div>
+
+                    <!-- Sync Mode Selection -->
+                    <div class="sync-mode-container">
+                        <h3>Sync Mode</h3>
+                        <div class="mode-buttons">
+                            <button class="mode-btn" data-mode="beat">Beat</button>
+                            <button class="mode-btn active" data-mode="combo">Combo</button>
+                            <button class="mode-btn" data-mode="loudness">Loudness</button>
+                        </div>
+                        <div class="mode-description" id="mode-description">
+                            Beat timing + loudness intensity (Recommended)
+                        </div>
+                    </div>
+
+                    <!-- Sync Stats -->
+                    <div class="sync-stats">
+                        <h3>Current Stats</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">BPM</div>
+                                <div class="stat-value" id="stat-bpm">--</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Beat Confidence</div>
+                                <div class="stat-value" id="stat-confidence">--</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Loudness</div>
+                                <div class="stat-value" id="stat-loudness">--</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Energy</div>
+                                <div class="stat-value" id="stat-energy">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jaw Configuration -->
+                    <div class="jaw-config">
+                        <h3>Jaw Configuration</h3>
+                        <div class="config-row">
+                            <label for="jaw-closed-input">Closed Angle (°):</label>
+                            <input type="number" id="jaw-closed-input" min="0" max="180" step="5" value="0">
+                            <span id="jaw-closed-display">0°</span>
+                        </div>
+                        <div class="config-row">
+                            <label for="jaw-open-input">Open Angle (°):</label>
+                            <input type="number" id="jaw-open-input" min="0" max="180" step="5" value="90">
+                            <span id="jaw-open-display">90°</span>
+                        </div>
+                        <div class="config-row">
+                            <label for="latency-input">Latency Compensation (ms):</label>
+                            <input type="range" id="latency-input" min="-500" max="1000" step="10" value="100">
+                            <span id="latency-display">100ms</span>
+                        </div>
+                        <button class="apply-btn" id="apply-config-btn">Apply Configuration</button>
+                    </div>
+
+                    <!-- Servo Info -->
+                    <div class="servo-info">
+                        <h3>Servo Specifications</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>Model:</strong> MG996R
+                            </div>
+                            <div class="info-item">
+                                <strong>Torque:</strong> 9.4 kg/cm @ 6V
+                            </div>
+                            <div class="info-item">
+                                <strong>Speed:</strong> 0.17s/60° @ 6V
+                            </div>
+                            <div class="info-item">
+                                <strong>Rotation:</strong> 180° (0-180°)
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Servos Tab -->
+            <div id="servos-tab" class="tab-content">
+                <section class="card servos-section">
+                    <h2>Servo Status</h2>
+                    <div id="servos-list">
+                        <div class="no-servos">No servos active</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Devices Tab -->
+            <div id="devices-tab" class="tab-content">
+                <section class="card devices-section">
+                    <h2>Spotify Devices</h2>
+                    <div id="devices-list">
+                        <div class="loading">Loading devices...</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Text-to-Speech Tab -->
+            <div id="tts-tab" class="tab-content">
+                <section class="card tts-section">
+                    <div class="section-header">
+                        <h2>👻 Text-to-Speech</h2>
+                        <div class="tts-status">
+                            <span class="status-badge" id="tts-status-badge">Idle</span>
+                        </div>
+                    </div>
+
+                    <!-- Text Input -->
+                    <div class="tts-input-container">
+                        <textarea
+                            id="tts-text-input"
+                            class="tts-textarea"
+                            placeholder="Type what DJ Bones should say... (max 500 characters)"
+                            maxlength="500"
+                            rows="4"></textarea>
+                        <div class="char-counter">
+                            <span id="char-count">0</span> / 500 characters
+                        </div>
+                    </div>
+
+                    <!-- Control Buttons -->
+                    <div class="tts-controls">
+                        <button id="tts-speak-btn" class="btn btn-primary btn-large">
+                            🎃 Speak
+                        </button>
+                        <button id="tts-stop-btn" class="btn btn-secondary btn-large" disabled>
+                            🛑 Stop
+                        </button>
+                    </div>
+
+                    <!-- Progress Display -->
+                    <div class="tts-progress-container" id="tts-progress-container" style="display: none;">
+                        <div class="progress-label">Speaking...</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="tts-progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="tts-progress-text">--</div>
+                    </div>
+
+                    <!-- Current Text Display -->
+                    <div class="tts-current-text" id="tts-current-text-display" style="display: none;">
+                        <div class="current-text-label">Currently speaking:</div>
+                        <div class="current-text-value" id="tts-current-text">--</div>
+                    </div>
+                </section>
+
+                <!-- TTS Configuration Section -->
+                <section class="card tts-config-section">
+                    <h2>Configuration</h2>
+
+                    <!-- Jaw Sync Toggle -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Jaw Sync</span>
+                            <span class="config-description">Synchronize jaw with speech</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="tts-jaw-sync-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Sensitivity Slider -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Sensitivity</span>
+                            <span class="config-description">Jaw movement intensity (0.5 - 2.0)</span>
+                        </div>
+                        <div class="slider-container">
+                            <input
+                                type="range"
+                                id="tts-sensitivity-slider"
+                                min="0.5"
+                                max="2.0"
+                                step="0.1"
+                                value="1.0"
+                                class="config-slider">
+                            <span class="slider-value" id="tts-sensitivity-value">1.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Device Selection -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Audio Device</span>
+                            <span class="config-description">Output device for speech</span>
+                        </div>
+                        <select id="tts-audio-device-select" class="config-select">
+                            <option value="-1">Default Device</option>
+                        </select>
+                    </div>
+
+                    <!-- Voice Info -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Voice Model</span>
+                            <span class="config-description">en_US-lessac-medium (Natural)</span>
+                        </div>
+                        <span class="config-badge">Active</span>
+                    </div>
+                </section>
+
+                <!-- Creepy Audio Effects Section -->
+                <section class="card audio-effects-section">
+                    <div class="section-header collapsible-header" onclick="toggleSection('audio-effects-content')">
+                        <h2>🦴 Creepy Audio Effects</h2>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div id="audio-effects-content" class="collapsible-content collapsed">
+                        <div class="effects-toggle">
+                            <label class="switch">
+                                <input type="checkbox" id="effects-enable-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-label">Enable Effects</span>
+                        </div>
+                    </div>
+
+                    <!-- Preset Selection -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Voice Preset</span>
+                            <span class="config-description">Quick presets for different effects</span>
+                        </div>
+                        <select id="effects-preset-select" class="config-select">
+                            <option value="normal">Normal (No Effects)</option>
+                            <option value="deep_voice">Deep Voice</option>
+                            <option value="ghost">Ghost (Echo)</option>
+                            <option value="robot">Robot (Distorted)</option>
+                            <option value="demon" selected>Demon (Creepiest)</option>
+                        </select>
+                    </div>
+
+                    <!-- Pitch Shift Slider -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Pitch</span>
+                            <span class="config-description">Voice depth (-12 to +12 semitones)</span>
+                        </div>
+                        <div class="slider-container">
+                            <input
+                                type="range"
+                                id="effects-pitch-slider"
+                                min="-12"
+                                max="12"
+                                step="0.5"
+                                value="-10"
+                                class="config-slider">
+                            <span class="slider-value" id="effects-pitch-value">-10</span>
+                        </div>
+                    </div>
+
+                    <!-- Speed Factor Slider -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Speed</span>
+                            <span class="config-description">Playback speed (0.5 = slower, 1.5 = faster)</span>
+                        </div>
+                        <div class="slider-container">
+                            <input
+                                type="range"
+                                id="effects-speed-slider"
+                                min="0.5"
+                                max="1.5"
+                                step="0.05"
+                                value="0.8"
+                                class="config-slider">
+                            <span class="slider-value" id="effects-speed-value">0.8</span>
+                        </div>
+                    </div>
+
+                    <!-- Reverb Amount Slider -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Reverb/Echo</span>
+                            <span class="config-description">Haunted echo effect (0 to 100%)</span>
+                        </div>
+                        <div class="slider-container">
+                            <input
+                                type="range"
+                                id="effects-reverb-slider"
+                                min="0"
+                                max="1"
+                                step="0.05"
+                                value="0.4"
+                                class="config-slider">
+                            <span class="slider-value" id="effects-reverb-value">40</span>
+                        </div>
+                    </div>
+
+                    <!-- Distortion Slider -->
+                    <div class="config-row">
+                        <div class="config-label">
+                            <span class="config-title">Distortion</span>
+                            <span class="config-description">Robot/skeletal effect (0 to 100%)</span>
+                        </div>
+                        <div class="slider-container">
+                            <input
+                                type="range"
+                                id="effects-distortion-slider"
+                                min="0"
+                                max="1"
+                                step="0.05"
+                                value="0"
+                                class="config-slider">
+                            <span class="slider-value" id="effects-distortion-value">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Apply Button -->
+                    <div class="effects-apply-container">
+                        <button id="effects-apply-btn" class="btn btn-primary">
+                            Apply Effects
+                        </button>
+                        <span class="effects-status" id="effects-status"></span>
+                    </div>
+                    </div>
+                </section>
+
+                <!-- Quick Phrases Section -->
+                <section class="card quick-phrases-section">
+                    <h2>💀 Quick Phrases</h2>
+                    <div class="quick-phrases-grid">
+                        <button class="quick-phrase-btn" data-text="Happy Halloween! Boo!">
+                            🎃 Happy Halloween
+                        </button>
+                        <button class="quick-phrase-btn" data-text="Welcome to my haunted house!">
+                            👻 Welcome
+                        </button>
+                        <button class="quick-phrase-btn" data-text="Trick or treat! Give me something good to eat!">
+                            🍬 Trick or Treat
+                        </button>
+                        <button class="quick-phrase-btn" data-text="I am DJ Bones, your spooky skeleton DJ!">
+                            💀 Introduction
+                        </button>
+                        <button class="quick-phrase-btn" data-text="Let's get this party started! Time to dance!">
+                            🎉 Party Time
+                        </button>
+                        <button class="quick-phrase-btn" data-text="Thank you for visiting! Have a spooky night!">
+                            🌙 Goodbye
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Clips Tab -->
+            <div id="clips-tab" class="tab-content">
+                <section class="card clips-section">
+                    <div class="section-header">
+                        <h2>🎬 Halloween Clips</h2>
+                        <div class="clips-status">
+                            <span class="status-badge" id="clips-status-badge">Ready</span>
+                        </div>
+                    </div>
+                    <p class="clips-description">Click any phrase to have DJ Bones speak it!</p>
+
+                    <!-- Greetings Category -->
+                    <div class="clips-category">
+                        <div class="category-header" onclick="toggleClipsCategory('greetings')">
+                            <h3>👋 Greetings</h3>
+                            <span class="category-toggle">−</span>
+                        </div>
+                        <div class="category-content" id="greetings-clips">
+                            <button class="clip-btn" data-text="Welcome to my haunted house">Welcome to my haunted house</button>
+                            <button class="clip-btn" data-text="Happy Halloween little ghouls and goblins">Happy Halloween little ghouls</button>
+                            <button class="clip-btn" data-text="Enter if you dare">Enter if you dare</button>
+                            <button class="clip-btn" data-text="Greetings from the crypt">Greetings from the crypt</button>
+                            <button class="clip-btn" data-text="Hello there spooky friends">Hello spooky friends</button>
+                            <button class="clip-btn" data-text="Welcome to DJ Bones Halloween party">Welcome to DJ Bones party</button>
+                            <button class="clip-btn" data-text="Good evening creatures of the night">Good evening creatures</button>
+                            <button class="clip-btn" data-text="What a spooktacular night">What a spooktacular night</button>
+                        </div>
+                    </div>
+
+                    <!-- Halloween Fun Category -->
+                    <div class="clips-category">
+                        <div class="category-header" onclick="toggleClipsCategory('halloween-fun')">
+                            <h3>🎃 Halloween Fun</h3>
+                            <span class="category-toggle">+</span>
+                        </div>
+                        <div class="category-content collapsed" id="halloween-fun-clips">
+                            <button class="clip-btn" data-text="Boo! Did I scare you?">Boo! Did I scare you?</button>
+                            <button class="clip-btn" data-text="Trick or treat, smell my feet">Trick or treat, smell my feet</button>
+                            <button class="clip-btn" data-text="I've got a bone to pick with you">Got a bone to pick</button>
+                            <button class="clip-btn" data-text="Having a fang-tastic time">Having a fang-tastic time</button>
+                            <button class="clip-btn" data-text="This party is drop dead gorgeous">This party is drop dead gorgeous</button>
+                            <button class="clip-btn" data-text="I'm dying to dance">I'm dying to dance</button>
+                            <button class="clip-btn" data-text="Let's get this party ghouling">Let's get this party ghouling</button>
+                            <button class="clip-btn" data-text="Time for some monster mash">Time for monster mash</button>
+                            <button class="clip-btn" data-text="Witching you a happy Halloween">Witching you happy Halloween</button>
+                            <button class="clip-btn" data-text="That costume is killer">That costume is killer</button>
+                            <button class="clip-btn" data-text="You look absolutely frightening">You look absolutely frightening</button>
+                            <button class="clip-btn" data-text="This is going to be legendary">This is going to be legendary</button>
+                        </div>
+                    </div>
+
+                    <!-- Spooky Sounds Category -->
+                    <div class="clips-category">
+                        <div class="category-header" onclick="toggleClipsCategory('spooky-sounds')">
+                            <h3>👻 Spooky Sounds</h3>
+                            <span class="category-toggle">+</span>
+                        </div>
+                        <div class="category-content collapsed" id="spooky-sounds-clips">
+                            <button class="clip-btn" data-text="The witches are brewing tonight">The witches are brewing</button>
+                            <button class="clip-btn" data-text="Ghosts are lurking in the shadows">Ghosts are lurking</button>
+                            <button class="clip-btn" data-text="Can you hear the werewolves howling?">Hear the werewolves howling</button>
+                            <button class="clip-btn" data-text="The zombies are coming">The zombies are coming</button>
+                            <button class="clip-btn" data-text="Beware of the full moon">Beware of the full moon</button>
+                            <button class="clip-btn" data-text="The graveyard is alive tonight">The graveyard is alive</button>
+                            <button class="clip-btn" data-text="Creaky bones and spooky moans">Creaky bones and spooky moans</button>
+                            <button class="clip-btn" data-text="Something wicked this way comes">Something wicked this way comes</button>
+                            <button class="clip-btn" data-text="The haunting begins">The haunting begins</button>
+                            <button class="clip-btn" data-text="Spirits are stirring">Spirits are stirring</button>
+                        </div>
+                    </div>
+
+                    <!-- Dance & Party Category -->
+                    <div class="clips-category">
+                        <div class="category-header" onclick="toggleClipsCategory('dance-party')">
+                            <h3>💃 Dance & Party</h3>
+                            <span class="category-toggle">+</span>
+                        </div>
+                        <div class="category-content collapsed" id="dance-party-clips">
+                            <button class="clip-btn" data-text="Let's boogie monsters">Let's boogie monsters</button>
+                            <button class="clip-btn" data-text="Time to shake your bones">Time to shake your bones</button>
+                            <button class="clip-btn" data-text="Dance until you drop dead">Dance until you drop dead</button>
+                            <button class="clip-btn" data-text="Monster mash time">Monster mash time</button>
+                            <button class="clip-btn" data-text="Shake rattle and roll">Shake rattle and roll</button>
+                            <button class="clip-btn" data-text="Get those skeletons dancing">Get those skeletons dancing</button>
+                            <button class="clip-btn" data-text="Everybody scream">Everybody scream</button>
+                            <button class="clip-btn" data-text="Rock and ghoul">Rock and ghoul</button>
+                            <button class="clip-btn" data-text="Move it or lose it ghouls">Move it or lose it ghouls</button>
+                            <button class="clip-btn" data-text="Bust a move you boneheads">Bust a move you boneheads</button>
+                        </div>
+                    </div>
+
+                    <!-- Farewells Category -->
+                    <div class="clips-category">
+                        <div class="category-header" onclick="toggleClipsCategory('farewells')">
+                            <h3>👋 Farewells</h3>
+                            <span class="category-toggle">+</span>
+                        </div>
+                        <div class="category-content collapsed" id="farewells-clips">
+                            <button class="clip-btn" data-text="Come back if you dare">Come back if you dare</button>
+                            <button class="clip-btn" data-text="Until we meet again in the shadows">Until we meet again</button>
+                            <button class="clip-btn" data-text="Sweet screams everyone">Sweet screams everyone</button>
+                            <button class="clip-btn" data-text="Have a spooktacular night">Have a spooktacular night</button>
+                            <button class="clip-btn" data-text="Rest in peace, just kidding">Rest in peace, just kidding</button>
+                            <button class="clip-btn" data-text="See you in your nightmares">See you in your nightmares</button>
+                            <button class="clip-btn" data-text="Stay spooky my friends">Stay spooky my friends</button>
+                            <button class="clip-btn" data-text="Good fright everyone">Good fright everyone</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <p>🕸️ DJ Bones v0.1.0 🕸️</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
