@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "jaw_sync_mode": "combo",
+  "jaw_sync_enabled": true,
+  "jaw_closed_angle": 180.0,
+  "jaw_open_angle": 122.0,
+  "jaw_sensitivity": 1.2,
+  "jaw_latency_ms": 150,
+  "tts_jaw_sync_enabled": true,
+  "tts_jaw_sync_sensitivity": 1.5,
+  "tts_jaw_sync_smoothing": 0.3,
+  "tts_jaw_sync_threshold": 0.02,
+  "tts_audio_device_index": null,
+  "tts_audio_device_name": null,
+  "tts_effects_enabled": true,
+  "tts_effect_preset": "demon",
+  "tts_pitch_shift": -10.0,
+  "tts_speed_factor": 0.8,
+  "tts_reverb_amount": 0.4,
+  "tts_distortion": 0.0,
+  "last_updated": "2025-10-25T03:53:37.123456+00:00"
+}
